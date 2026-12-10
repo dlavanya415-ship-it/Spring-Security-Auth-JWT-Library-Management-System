@@ -1,0 +1,79 @@
+server:
+  port: ${SERVER_PORT:8080}
+  max-http-request-header-size: ${MAX_HTTP_HEADER_SIZE:16KB}
+
+spring:
+  application:
+    name: ${APP_NAME:library-security-jwt}
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:library_security_db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:5000}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        format_sql: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: ${JACKSON_FAIL_ON_UNKNOWN_PROPERTIES:true}
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.library.security: ${LOG_LEVEL_SECURITY:INFO}
+    com.library.catalog: ${LOG_LEVEL_CATALOG:INFO}
+    org.springframework.security: ${LOG_LEVEL_SPRING_SECURITY:WARN}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL:WARN}
+
+library:
+  security:
+    jwt:
+      # Provide a 32+ byte secret via JWT_SECRET in production environments
+      secret: ${JWT_SECRET:dev-only-override-in-prod-library-jwt-signing-secret-256bit}
+      issuer: ${JWT_ISSUER:library-management-service}
+      access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:300000}
+      refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+      clock-skew-seconds: ${JWT_CLOCK_SKEW_SECONDS:30}
+      max-token-length: ${JWT_MAX_TOKEN_LENGTH:4096}
+      allowed-roles: ${JWT_ALLOWED_ROLES:ROLE_LIBRARIAN,ROLE_MEMBER}
+    revocation:
+      enabled: ${JWT_REVOCATION_ENABLED:true}
+      max-denylist-entries: ${JWT_REVOCATION_MAX_ENTRIES:10000}
+      cleanup-interval-ms: ${JWT_REVOCATION_CLEANUP_INTERVAL_MS:60000}
+      revoke-family-on-reuse: ${JWT_REVOKE_FAMILY_ON_REUSE:true}
+    rbac:
+      read-roles: ${RBAC_READ_ROLES:ROLE_LIBRARIAN,ROLE_MEMBER}
+      write-roles: ${RBAC_WRITE_ROLES:ROLE_LIBRARIAN}
+      admin-roles: ${RBAC_ADMIN_ROLES:ROLE_LIBRARIAN}
+    request:
+      max-payload-bytes: ${MAX_PAYLOAD_BYTES:65536}
+    auth:
+      max-username-length: ${AUTH_MAX_USERNAME_LENGTH:64}
+      max-password-length: ${AUTH_MAX_PASSWORD_LENGTH:128}
+      accounts:
+        - username: ${LIBRARIAN_USERNAME:librarian}
+          password: ${LIBRARIAN_PASSWORD:librarian-dev-pass}
+          roles:
+            - ${LIBRARIAN_ROLE:ROLE_LIBRARIAN}
+        - username: ${MEMBER_USERNAME:member}
+          password: ${MEMBER_PASSWORD:member-dev-pass}
+          roles:
+            - ${MEMBER_ROLE:ROLE_MEMBER}
+    catalog:
+      max-batch-size: ${CATALOG_MAX_BATCH_SIZE:50}
+      max-isbn-length: ${CATALOG_MAX_ISBN_LENGTH:20}
+      max-title-length: ${CATALOG_MAX_TITLE_LENGTH:200}
+      max-author-length: ${CATALOG_MAX_AUTHOR_LENGTH:120}
+      max-search-length: ${CATALOG_MAX_SEARCH_LENGTH:100}
+      max-id-length: ${CATALOG_MAX_ID_LENGTH:64}
+      min-published-year: ${CATALOG_MIN_PUBLISHED_YEAR:1450}
+      max-published-year: ${CATALOG_MAX_PUBLISHED_YEAR:2100}
+      max-copies: ${CATALOG_MAX_COPIES:10000}
+      seed-enabled: ${CATALOG_SEED_ENABLED:true}

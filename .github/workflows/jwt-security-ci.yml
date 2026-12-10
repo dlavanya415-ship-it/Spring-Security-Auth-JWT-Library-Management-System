@@ -1,0 +1,35 @@
+name: JWT Security CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Maven Build & End-to-End Security Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run Maven unit, MockMvc, and full-stack integration tests
+        env:
+          JWT_SECRET: ci-ephemeral-256-bit-signing-secret-key-for-github-actions-2026
+          JWT_ISSUER: library-management-test
+          JWT_ACCESS_EXPIRATION_MS: '120000'
+          JWT_REFRESH_EXPIRATION_MS: '600000'
+          JWT_REVOCATION_ENABLED: 'true'
+          JWT_REVOKE_FAMILY_ON_REUSE: 'true'
+          DB_URL: jdbc:h2:mem:library_security_ci_db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+          JPA_DDL_AUTO: update
+          LOG_LEVEL_SECURITY: INFO
+          LOG_LEVEL_SQL: WARN
+        run: mvn -B clean test

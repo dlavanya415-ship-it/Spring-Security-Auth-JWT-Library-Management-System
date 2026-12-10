@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:library_security_test_db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+
+library:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:test-only-256-bit-signing-secret-key-for-mockmvc-suite-2026}
+      issuer: ${JWT_ISSUER:library-management-test}
+      access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:120000}
+      refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:600000}
+      clock-skew-seconds: ${JWT_CLOCK_SKEW_SECONDS:5}
+      max-token-length: ${JWT_MAX_TOKEN_LENGTH:1024}
+      allowed-roles: ${JWT_ALLOWED_ROLES:ROLE_LIBRARIAN,ROLE_MEMBER}
+    revocation:
+      enabled: ${JWT_REVOCATION_ENABLED:true}
+      max-denylist-entries: ${JWT_REVOCATION_MAX_ENTRIES:500}
+      cleanup-interval-ms: ${JWT_REVOCATION_CLEANUP_INTERVAL_MS:10000}
+      revoke-family-on-reuse: ${JWT_REVOKE_FAMILY_ON_REUSE:true}
+    request:
+      max-payload-bytes: ${MAX_PAYLOAD_BYTES:8192}
+    catalog:
+      max-batch-size: ${CATALOG_MAX_BATCH_SIZE:5}
+      max-title-length: ${CATALOG_MAX_TITLE_LENGTH:120}
+      max-search-length: ${CATALOG_MAX_SEARCH_LENGTH:80}
+      max-id-length: ${CATALOG_MAX_ID_LENGTH:64}
+      seed-enabled: true
